@@ -1,0 +1,26 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": [
+    "hollowmuh"
+  ],
+  "name": "b2b-gtm-rag-mcp-gateway",
+  "description": "Zero-proxy B2B intelligence and RAG document MCP server: audit domains (151+ tech signatures, DNS/DMARC, SSL, RDAP, /llms.txt GEO), track live multi-ATS hiring velocity, and parse PDF/DOCX/PPTX/XLSX into LLM Markdown, JSON tables, and RAG chunks.",
+  "type": "mcp_server",
+  "status": "stable",
+  "framework": "FastAPI + MCPServer",
+  "transport": [
+    "http"
+  ],
+  "keywords": [
+    "mcp",
+    "seo-audit",
+    "llms-txt",
+    "geo",
+    "tech-stack",
+    "ats-jobs",
+    "hiring-intent",
+    "pdf-to-markdown",
+    "rag",
+    "b2b-gtm"
+  ]
+}

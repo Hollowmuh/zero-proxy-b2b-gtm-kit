@@ -1,0 +1,214 @@
+{
+  "name": "Lite 01 - Audit B2B Domain SEO, Tech Stack, DMARC & llms.txt (Zero Proxies)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Free Lite Template: Domain SEO, Tech Stack, DMARC & /llms.txt Auditor\n\n### 2-Minute Setup\n1. Create a free Apify account ($5/mo free credits = ~1,000 domains) and copy your Personal API Token from Apify Console -> Settings -> Integrations.\n2. Open **Audit Domain (Apify Zero-Proxy API)** and replace `<YOUR_APIFY_TOKEN>` in the `Authorization` header (or switch to n8n Header Auth credentials).\n3. Click **Test workflow** to audit `stripe.com` and get flat JSON columns (zero `[object Object]` nesting).\n\n### Live Apify Actor & Full Pack\n- Actor: https://apify.com/madeby_saint/domain-seo-tech-auditor ($0 proxies, $0 on unreachable domains)\n- Free Starter Repo + Clay BYOK Recipes: https://github.com/Hollowmuh/zero-proxy-b2b-gtm-kit\n- Need custom n8n/Clay/Apify builds? Email abdulofmueez@gmail.com",
+        "height": 340,
+        "width": 460,
+        "color": 4
+      },
+      "id": "lite-geo-0001-note",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "lite-geo-0002-manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domain-input",
+              "name": "domain",
+              "value": "stripe.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lite-geo-0003-set",
+      "name": "Set Target Domain",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/madeby_saint~domain-seo-tech-auditor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR_APIFY_TOKEN>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: [$json.domain], maxDomains: 1, checkDns: true, checkSsl: true, checkRdap: true, checkAiReadiness: true, checkBrokenLinks: true, maxLinksToCheck: 5, flatOutput: true, useApifyProxy: false }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "lite-geo-0004-http",
+      "name": "Audit Domain (Apify Zero-Proxy API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-domain",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "out-score",
+              "name": "overall_score",
+              "value": "={{ $json.overall_score }}",
+              "type": "number"
+            },
+            {
+              "id": "out-grade",
+              "name": "grade",
+              "value": "={{ $json.grade }}",
+              "type": "string"
+            },
+            {
+              "id": "out-tech",
+              "name": "tech_stack_csv",
+              "value": "={{ $json.tech_stack_csv }}",
+              "type": "string"
+            },
+            {
+              "id": "out-email",
+              "name": "email_provider",
+              "value": "={{ $json.email_provider }}",
+              "type": "string"
+            },
+            {
+              "id": "out-dmarc",
+              "name": "dmarc_policy",
+              "value": "={{ $json.dmarc_policy }}",
+              "type": "string"
+            },
+            {
+              "id": "out-llms",
+              "name": "has_llms_txt",
+              "value": "={{ $json.has_llms_txt }}",
+              "type": "boolean"
+            },
+            {
+              "id": "out-top-issue",
+              "name": "top_issue",
+              "value": "={{ $json.top_issue }}",
+              "type": "string"
+            },
+            {
+              "id": "out-top-fix",
+              "name": "top_fix",
+              "value": "={{ $json.top_fix }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lite-geo-0005-summary",
+      "name": "Extract Clean Audit Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        620,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Target Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target Domain": {
+      "main": [
+        [
+          {
+            "node": "Audit Domain (Apify Zero-Proxy API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Domain (Apify Zero-Proxy API)": {
+      "main": [
+        [
+          {
+            "node": "Extract Clean Audit Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "20000001-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "SEO"
+    },
+    {
+      "name": "B2B-GTM"
+    },
+    {
+      "name": "Apify"
+    }
+  ],
+  "pinData": {}
+}

@@ -1,0 +1,208 @@
+{
+  "name": "Lite 02 - Track Live Competitor & Prospect Hiring Across 11 ATS Boards (Zero Proxies)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Free Lite Template: Multi-ATS Hiring Feed & Velocity Summary\n\n### 2-Minute Setup\n1. Create a free Apify account ($5/mo free credits = ~1,250 ATS records) and copy your Personal API Token.\n2. Open **Fetch Live ATS Hiring Feed (Apify)** and replace `<YOUR_APIFY_TOKEN>` in the `Authorization` header.\n3. Change `company` in **Set Target Company** to any slug or careers URL (e.g., `ramp`, `greenhouse:intercom`, `lever:palantir`, `smartrecruiters:BoschGroup`, `recruitee:bunq`).\n4. Click **Test workflow** to pull newest-first jobs + account velocity with $0 proxy cost.\n\n### Live Apify Actor & Full Pack\n- Actor: https://apify.com/madeby_saint/unified-ats-hiring-feed\n- Free Starter Repo + Clay BYOK Recipes: https://github.com/Hollowmuh/zero-proxy-b2b-gtm-kit\n- Need custom hiring-signal pipelines? Email abdulofmueez@gmail.com",
+        "height": 360,
+        "width": 460,
+        "color": 5
+      },
+      "id": "lite-ats-0001-note",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -340
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "lite-ats-0002-manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "company-input",
+              "name": "company",
+              "value": "ramp",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lite-ats-0003-set",
+      "name": "Set Target Company",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/madeby_saint~unified-ats-hiring-feed/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR_APIFY_TOKEN>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ companies: [$json.company], outputMode: 'both', maxJobsPerCompany: 5, maxTotalJobs: 5, includeDescription: false, useApifyProxy: false }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "lite-ats-0004-http",
+      "name": "Fetch Live ATS Hiring Feed (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-type",
+              "name": "record_type",
+              "value": "={{ $json.record_type }}",
+              "type": "string"
+            },
+            {
+              "id": "out-company",
+              "name": "company",
+              "value": "={{ $json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "out-ats",
+              "name": "ats",
+              "value": "={{ $json.ats }}",
+              "type": "string"
+            },
+            {
+              "id": "out-title",
+              "name": "title",
+              "value": "={{ $json.title || 'COMPANY_SUMMARY' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-dept",
+              "name": "department",
+              "value": "={{ $json.department || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-total",
+              "name": "total_open_roles",
+              "value": "={{ $json.total_open_roles ?? null }}",
+              "type": "number"
+            },
+            {
+              "id": "out-velocity",
+              "name": "hiring_velocity_score",
+              "value": "={{ $json.hiring_velocity_score ?? null }}",
+              "type": "number"
+            },
+            {
+              "id": "out-url",
+              "name": "apply_url",
+              "value": "={{ $json.apply_url || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lite-ats-0005-summary",
+      "name": "Keep Key Hiring Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        620,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Target Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target Company": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live ATS Hiring Feed (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live ATS Hiring Feed (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Keep Key Hiring Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "20000002-0000-4000-8000-000000000002",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Hiring-Intent"
+    },
+    {
+      "name": "B2B-GTM"
+    },
+    {
+      "name": "Apify"
+    }
+  ],
+  "pinData": {}
+}
